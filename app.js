@@ -1133,7 +1133,42 @@ function init() {
   setTimeout(() => requestNotificationPermission(), 3000);
 }
 
-// ===== 全局函数暴露（给 onclick 用）=====
+// ========== PWA 安装 ==========
+let deferredPrompt = null;
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  // Prevent the default mini-infobar
+  e.preventDefault();
+  // Stash the event so it can be triggered later
+  deferredPrompt = e;
+  // Show the install card
+  const card = document.getElementById('installCard');
+  if (card) card.style.display = 'block';
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+  const installBtn = document.getElementById('installAppBtn');
+  if (installBtn) {
+    installBtn.addEventListener('click', async () => {
+      if (!deferredPrompt) {
+        alert('安装功能需要 Chrome 浏览器。\n\n请用 Chrome 打开，然后点右上角 ⋮ → 添加到主屏幕');
+        return;
+      }
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === 'accepted') {
+        document.getElementById('installCard').style.display = 'none';
+      }
+      deferredPrompt = null;
+    });
+  }
+
+  // Also show install card if already installed (hide it)
+  if (window.matchMedia('(display-mode: standalone)').matches) {
+    const card = document.getElementById('installCard');
+    if (card) card.style.display = 'none';
+  }
+});
 window.toggleHabit = toggleHabit;
 window.togglePhaseTask = togglePhaseTask;
 window.toggleMilestone = toggleMilestone;
