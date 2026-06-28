@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0a0a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="地狱计划">
+  <meta name="description" content="四年地狱学习计划 - 用本科时间达到研究生水平">
+  <title>地狱计划</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔥</text></svg>">
+</head>
+<body>
+
+<!-- ===== 顶部状态栏 ===== -->
+<header id="topBar">
+  <div class="top-left">
+    <span class="logo">🔥</span>
+    <span class="app-title">地狱计划</span>
+  </div>
+  <div class="top-right">
+    <span id="streakBadge" class="streak-badge">🔥 0天</span>
+    <span id="dateDisplay" class="date-display"></span>
+  </div>
+</header>
+
+<!-- ===== 主内容区（Tab 切换） ===== -->
+<main id="mainContent">
+
+  <!-- ========== Tab 1: 今日 ========== -->
+  <section id="tabToday" class="tab-panel active">
+    <!-- 进度条 -->
+    <div class="progress-bar-wrap">
+      <div class="progress-bar">
+        <div id="todayProgressFill" class="progress-fill"></div>
+      </div>
+      <span id="todayProgressText" class="progress-text">0%</span>
+    </div>
+
+    <!-- 每日习惯卡片 -->
+    <div class="card">
+      <div class="card-header">
+        <h2>📋 每日铁律</h2>
+        <span class="card-badge">每天必做</span>
+      </div>
+      <div id="dailyHabits" class="task-list"></div>
+    </div>
+
+    <!-- 当前阶段任务 -->
+    <div class="card">
+      <div class="card-header">
+        <h2 id="phaseTitle">🎯 当前阶段</h2>
+        <span id="phaseDateRange" class="card-badge"></span>
+      </div>
+      <div id="phaseTasks" class="task-list"></div>
+    </div>
+
+    <!-- 里程碑任务 -->
+    <div class="card">
+      <div class="card-header">
+        <h2>🏔️ 本周里程碑</h2>
+      </div>
+      <div id="milestoneTasks" class="task-list"></div>
+    </div>
+
+    <!-- 今日小结 -->
+    <div class="card">
+      <div class="card-header">
+        <h2>📝 今日复盘</h2>
+      </div>
+      <textarea id="dailyJournal" class="journal-input" placeholder="今天学到了什么？哪里做得不够好？明天怎么改进？"></textarea>
+      <button id="saveJournalBtn" class="btn btn-primary">保存复盘</button>
+    </div>
+  </section>
+
+  <!-- ========== Tab 2: 周视图 ========== -->
+  <section id="tabWeek" class="tab-panel">
+    <div class="week-nav">
+      <button id="prevWeekBtn" class="btn btn-icon">◀</button>
+      <span id="weekLabel" class="week-label"></span>
+      <button id="nextWeekBtn" class="btn btn-icon">▶</button>
+    </div>
+    <div id="weekGrid" class="week-grid"></div>
+    <div class="card" style="margin-top:16px">
+      <div class="card-header"><h2>📊 本周统计</h2></div>
+      <div id="weekStats" class="week-stats"></div>
+    </div>
+  </section>
+
+  <!-- ========== Tab 3: 进度 ========== -->
+  <section id="tabProgress" class="tab-panel">
+    <!-- 整体完成度 -->
+    <div class="card">
+      <div class="card-header"><h2>📈 四年总体进度</h2></div>
+      <div class="big-progress">
+        <svg viewBox="0 0 120 120" class="big-progress-ring">
+          <circle cx="60" cy="60" r="52" class="ring-bg"/>
+          <circle id="totalProgressRing" cx="60" cy="60" r="52" class="ring-fill"/>
+        </svg>
+        <div class="big-progress-center">
+          <span id="totalProgressPercent">0%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 各阶段进度 -->
+    <div class="card">
+      <div class="card-header"><h2>🗺️ 阶段进度</h2></div>
+      <div id="phaseProgressList" class="phase-progress-list"></div>
+    </div>
+
+    <!-- 习惯统计 -->
+    <div class="card">
+      <div class="card-header"><h2>🔥 习惯统计</h2></div>
+      <div id="habitStats" class="habit-stats"></div>
+    </div>
+  </section>
+
+  <!-- ========== Tab 4: 设置 ========== -->
+  <section id="tabSettings" class="tab-panel">
+    <div class="card">
+      <div class="card-header"><h2>⏰ 提醒设置</h2></div>
+      <div class="settings-list" id="reminderSettings"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><h2>📅 计划起始日期</h2></div>
+      <div class="setting-row">
+        <input type="date" id="startDateInput" class="date-input">
+        <button id="updateStartDateBtn" class="btn btn-small">更新</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><h2>💾 数据管理</h2></div>
+      <div class="setting-row">
+        <button id="exportDataBtn" class="btn">导出数据</button>
+        <button id="resetDataBtn" class="btn btn-danger">重置所有进度</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><h2>ℹ️ 关于</h2></div>
+      <div class="about-text">
+        <p><strong>地狱计划 v1.0</strong></p>
+        <p>四年高强度学习计划</p>
+        <p>目标：本科毕业具备研究生以上实力</p>
+        <p>起始日期：2026年7月11日</p>
+        <p>“今天不拼命，明天就拼命后悔。”</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ===== 底部导航栏 ===== -->
+<nav id="bottomNav">
+  <button class="nav-btn active" data-tab="tabToday">
+    <span class="nav-icon">📅</span>
+    <span class="nav-label">今日</span>
+  </button>
+  <button class="nav-btn" data-tab="tabWeek">
+    <span class="nav-icon">📊</span>
+    <span class="nav-label">周视图</span>
+  </button>
+  <button class="nav-btn" data-tab="tabProgress">
+    <span class="nav-icon">📈</span>
+    <span class="nav-label">进度</span>
+  </button>
+  <button class="nav-btn" data-tab="tabSettings">
+    <span class="nav-icon">⚙️</span>
+    <span class="nav-label">设置</span>
+  </button>
+</nav>
+
+<script src="app.js"></script>
+</body>
+</html>
